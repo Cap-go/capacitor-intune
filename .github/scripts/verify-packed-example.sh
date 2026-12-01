@@ -67,10 +67,15 @@ case "$platform" in
     fi
     ios_pbxproj="ios/App/App.xcodeproj/project.pbxproj"
     if [ -f "$ios_pbxproj" ]; then
-      sed -i.bak 's/IPHONEOS_DEPLOYMENT_TARGET = 15.0/IPHONEOS_DEPLOYMENT_TARGET = 17.0/g' "$ios_pbxproj"
+      sed -i.bak -E 's/IPHONEOS_DEPLOYMENT_TARGET = 1[56]\.0/IPHONEOS_DEPLOYMENT_TARGET = 17.0/g' "$ios_pbxproj"
       rm -f "${ios_pbxproj}.bak"
     fi
     bunx cap sync ios
+    # Capacitor 9 template targets iOS 16; the Intune SDK needs iOS 17, also in the generated CapApp-SPM package.
+    if [ -f ios/App/CapApp-SPM/Package.swift ]; then
+      sed -i.bak -E 's/\.iOS\(\.v1[56]\)/.iOS(.v17)/' ios/App/CapApp-SPM/Package.swift
+      rm -f ios/App/CapApp-SPM/Package.swift.bak
+    fi
     rm -rf "$HOME/Library/Caches/org.swift.swiftpm/artifacts"/https___github_com_ionic_team_capacitor_swift_pm_releases_download_*
     xcodebuild \
       -project ios/App/App.xcodeproj \
