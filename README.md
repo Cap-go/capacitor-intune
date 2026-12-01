@@ -47,12 +47,34 @@ We build, improve and fix our plugins with heavy use of AI, so issues usually ge
 
 ## Platform requirements
 
-- Capacitor 8+
+- Capacitor 9+
 - Android with the Microsoft Intune Android SDK `12.0.3`
 - iOS with the Microsoft Intune iOS SDK `21.5.1`
 - iOS deployment target `17.0+`
 
 Ionic's Intune docs currently note that, starting January 19, 2026, apps built with Xcode 26 must use Intune iOS SDK `21.1.0` or later. This plugin bundles `21.5.1` for that reason.
+
+## Compatibility
+
+| Plugin version | Capacitor compatibility | Maintained |
+| -------------- | ----------------------- | ---------- |
+| v9.\*.\*       | v9.\*.\*                | ✅          |
+| v8.\*.\*       | v8.\*.\*                | On demand   |
+
+> **Note:** The major version of this plugin follows the major version of Capacitor. Use the version that matches your Capacitor installation (for example, plugin v9 for Capacitor 9).
+
+## Migrating from v8 to v9
+
+v9 of `@capgo/capacitor-intune` targets Capacitor 9. Update Capacitor and this plugin together, then sync the native projects:
+
+```bash
+npm install @capacitor/core@^9.0.0 @capacitor/cli@^9.0.0 @capacitor/ios@^9.0.0 @capacitor/android@^9.0.0 @capgo/capacitor-intune@^9.0.0
+npx cap sync
+```
+
+Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compileSdk 37. Follow the official [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) for the app side changes.
+
+No plugin API was removed: the JavaScript API of v9 is the same as v8.
 
 ## Install
 

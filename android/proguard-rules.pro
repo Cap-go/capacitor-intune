@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Capacitor 9 apps build release with R8 (minifyEnabled true). The Microsoft auth libraries reference Tink and
+# BouncyCastle as optional crypto providers that they do not ship.
+-dontwarn com.google.crypto.tink.**
+-dontwarn org.bouncycastle.**

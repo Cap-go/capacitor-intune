@@ -44,6 +44,19 @@ case "$platform" in
       bunx cap add android
     fi
     bunx cap sync android
+    # Capacitor 9 / AGP 9: the throwaway app must not share the plugin's Android namespace (android.uniquePackageNames),
+    # and the Capacitor 9 app template (release minifyEnabled true, no shrinkResources) makes AGP 9.4 lint crash
+    # in its SARIF reporter on NotShrinkingResources. Fix both in the generated app before building it.
+    app_gradle=android/app/build.gradle
+    plugin_ns="$(grep -oE 'namespace[[:space:]]*=?[[:space:]]*"[^"]+"' "$repo_root/android/build.gradle" | head -1 | sed -E 's/.*"([^"]+)"/\1/' || true)"
+    app_ns="$(grep -oE 'namespace[[:space:]]*=?[[:space:]]*"[^"]+"' "$app_gradle" | head -1 | sed -E 's/.*"([^"]+)"/\1/' || true)"
+    if [ -n "$plugin_ns" ] && [ "$plugin_ns" = "$app_ns" ]; then
+      sed -i -E "s/namespace[[:space:]]*=?[[:space:]]*\"$app_ns\"/namespace = \"$app_ns.example\"/" "$app_gradle"
+      sed -i "s/android:name=\"\.MainActivity\"/android:name=\"$app_ns.MainActivity\"/" android/app/src/main/AndroidManifest.xml
+    fi
+    if grep -q 'minifyEnabled true' "$app_gradle" && ! grep -q 'shrinkResources' "$app_gradle"; then
+      sed -i -E 's/^([[:space:]]*)minifyEnabled true$/&\n\1shrinkResources true/' "$app_gradle"
+    fi
     python3 "$repo_root/.github/scripts/patch-intune-example-android.py"
     cd android
     ./gradlew build test
@@ -54,10 +67,15 @@ case "$platform" in
     fi
     ios_pbxproj="ios/App/App.xcodeproj/project.pbxproj"
     if [ -f "$ios_pbxproj" ]; then
-      sed -i.bak 's/IPHONEOS_DEPLOYMENT_TARGET = 15.0/IPHONEOS_DEPLOYMENT_TARGET = 17.0/g' "$ios_pbxproj"
+      sed -i.bak -E 's/IPHONEOS_DEPLOYMENT_TARGET = 1[56]\.0/IPHONEOS_DEPLOYMENT_TARGET = 17.0/g' "$ios_pbxproj"
       rm -f "${ios_pbxproj}.bak"
     fi
     bunx cap sync ios
+    # Capacitor 9 template targets iOS 16; the Intune SDK needs iOS 17, also in the generated CapApp-SPM package.
+    if [ -f ios/App/CapApp-SPM/Package.swift ]; then
+      sed -i.bak -E 's/\.iOS\(\.v1[56]\)/.iOS(.v17)/' ios/App/CapApp-SPM/Package.swift
+      rm -f ios/App/CapApp-SPM/Package.swift.bak
+    fi
     rm -rf "$HOME/Library/Caches/org.swift.swiftpm/artifacts"/https___github_com_ionic_team_capacitor_swift_pm_releases_download_*
     xcodebuild \
       -project ios/App/App.xcodeproj \
