@@ -39,7 +39,7 @@ import java.util.Map;
 @CapacitorPlugin(name = "IntuneMAM")
 public class IntunePlugin extends Plugin {
 
-    private final String pluginVersion = "9.0.0";
+    private final String pluginVersion = "9.1.0";
 
     private static final String PREFS_NAME = "app.capgo.intune";
     private static final String PREF_ACCOUNT_ID = "account_id";
