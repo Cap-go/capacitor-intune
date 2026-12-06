@@ -39,6 +39,8 @@ import java.util.Map;
 @CapacitorPlugin(name = "IntuneMAM")
 public class IntunePlugin extends Plugin {
 
+    private final String pluginVersion = "9.0.0";
+
     private static final String PREFS_NAME = "app.capgo.intune";
     private static final String PREF_ACCOUNT_ID = "account_id";
     private static final String PREF_ACCOUNT_IDENTIFIER = "account_identifier";
@@ -689,6 +691,17 @@ public class IntunePlugin extends Plugin {
         PendingAction(PluginCall call, PublicClientApplicationAction action) {
             this.call = call;
             this.action = action;
+        }
+    }
+
+    @PluginMethod
+    public void getPluginVersion(final PluginCall call) {
+        try {
+            final JSObject ret = new JSObject();
+            ret.put("version", this.pluginVersion);
+            call.resolve(ret);
+        } catch (final Exception e) {
+            call.reject("Could not get plugin version", e);
         }
     }
 }

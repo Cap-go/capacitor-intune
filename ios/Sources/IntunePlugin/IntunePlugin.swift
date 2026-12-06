@@ -20,8 +20,11 @@ public class IntunePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getPolicy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "groupName", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sdkVersion", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "displayDiagnosticConsole", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "displayDiagnosticConsole", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getPluginVersion", returnType: CAPPluginReturnPromise)
     ]
+
+    private let pluginVersion: String = "9.0.0"
 
     private enum Constants {
         static let intuneVersion = "21.5.1"
@@ -576,6 +579,10 @@ public class IntunePlugin: CAPPlugin, CAPBridgedPlugin {
             return description
         }
         return error.localizedDescription
+    }
+
+    @objc func getPluginVersion(_ call: CAPPluginCall) {
+        call.resolve(["version": self.pluginVersion])
     }
 }
 // swiftlint:enable file_length type_body_length

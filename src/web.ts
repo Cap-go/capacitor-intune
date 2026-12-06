@@ -69,4 +69,8 @@ export class IntuneMAMWeb extends WebPlugin implements IntuneMAMPlugin {
   async displayDiagnosticConsole(): Promise<void> {
     throw this.unavailable('Microsoft Intune is only available on iOS and Android.');
   }
+
+  async getPluginVersion(): Promise<{ version: string }> {
+    return { version: 'web' };
+  }
 }
