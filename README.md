@@ -226,6 +226,7 @@ console.log({ user, appConfig, policy, versions });
 * [`addListener('appConfigChange', ...)`](#addlistenerappconfigchange-)
 * [`addListener('policyChange', ...)`](#addlistenerpolicychange-)
 * [`removeAllListeners()`](#removealllisteners)
+* [`getPluginVersion()`](#getpluginversion)
 * [Interfaces](#interfaces)
 * [Type Aliases](#type-aliases)
 
@@ -455,6 +456,21 @@ removeAllListeners() => Promise<void>
 ```
 
 Remove all registered listeners for this plugin instance.
+
+--------------------
+
+
+### getPluginVersion()
+
+```typescript
+getPluginVersion() => Promise<{ version: string; }>
+```
+
+Get the native Capacitor plugin version.
+
+**Returns:** <code>Promise&lt;{ version: string; }&gt;</code>
+
+**Since:** 9.0.0
 
 --------------------
 
